@@ -31,10 +31,14 @@
   };
   // Server copy of PageView, same ID as the browser PageView in <head>
   if(window.pageViewId)window.metaTrack('PageView',{},window.pageViewId,true);
-  // Contact: any click on a WhatsApp or Instagram link
+  // WhatsApp link click = Lead (the visitor is starting a conversation with you)
+  // Instagram link click = Contact
+  // The form's own fallback link (#f-link) is skipped because the form already fired Lead
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[href*="wa.me"], a[href*="instagram.com"]');
-    if(a)window.metaTrack('Contact');
+    if(!a||a.id==='f-link')return;
+    if(a.href.indexOf('wa.me')!==-1)window.metaTrack('Lead',{content_name:'WhatsApp click'});
+    else window.metaTrack('Contact');
   });
 })();
 
