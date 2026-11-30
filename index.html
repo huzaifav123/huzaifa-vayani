@@ -28,7 +28,11 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '29265335063096485');
-fbq('track', 'PageView');
+window.metaEventId = function () {
+  return 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+};
+window.pageViewId = window.metaEventId();
+fbq('track', 'PageView', {}, { eventID: window.pageViewId });
 </script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=29265335063096485&ev=PageView&noscript=1"
@@ -329,24 +333,5 @@ src="https://www.facebook.com/tr?id=29265335063096485&ev=PageView&noscript=1"
 
 <footer><div class="wrap"><p>&copy; <span id="yr">2026</span> Huzaifa Vayani. Independent performance marketer.</p></div></footer>
 <script src="js/main.js" defer></script>
-<script>
-(function () {
-  function track(name) {
-    try { if (window.fbq) { fbq('track', name); } } catch (e) {}
-  }
-  // Contact: any click on a WhatsApp or Instagram link
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href*="wa.me"], a[href*="instagram.com"]');
-    if (a) { track('Contact'); }
-  });
-  // Lead: valid enquiry form submit
-  var form = document.getElementById('enquiry');
-  if (form) {
-    form.addEventListener('submit', function () {
-      if (form.checkValidity()) { track('Lead'); }
-    });
-  }
-})();
-</script>
 </body>
 </html>

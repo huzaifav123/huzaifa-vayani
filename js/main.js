@@ -1,3 +1,43 @@
+// Meta tracking: browser Pixel + Conversions API (CAPI) with a shared event ID so Meta de-duplicates them.
+// Set CAPI_ENDPOINT to your deployed Worker URL (see capi-worker.js). While it is a placeholder, only the Pixel fires.
+(function(){
+  var CAPI_ENDPOINT='https://YOUR-WORKER.workers.dev/capi';
+  function newId(){return 'e_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);}
+  function cookie(n){var m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):undefined;}
+  function sendCapi(name,id,params){
+    if(CAPI_ENDPOINT.indexOf('YOUR-WORKER')!==-1)return;
+    try{
+      var fbc=cookie('_fbc');
+      if(!fbc){var q=new URLSearchParams(location.search).get('fbclid');if(q)fbc='fb.1.'+Date.now()+'.'+q;}
+      fetch(CAPI_ENDPOINT,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          event_name:name,event_id:id,
+          event_time:Math.floor(Date.now()/1000),
+          event_source_url:location.href,
+          fbp:cookie('_fbp'),fbc:fbc,
+          custom_data:params||undefined
+        }),
+        keepalive:true
+      }).catch(function(){});
+    }catch(e){}
+  }
+  // serverOnly=true is used for PageView, whose browser copy already fired in <head>
+  window.metaTrack=function(name,params,eventId,serverOnly){
+    var id=eventId||newId();
+    try{if(!serverOnly&&window.fbq)fbq('track',name,params||{},{eventID:id});}catch(e){}
+    sendCapi(name,id,params);
+  };
+  // Server copy of PageView, same ID as the browser PageView in <head>
+  if(window.pageViewId)window.metaTrack('PageView',{},window.pageViewId,true);
+  // Contact: any click on a WhatsApp or Instagram link
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href*="wa.me"], a[href*="instagram.com"]');
+    if(a)window.metaTrack('Contact');
+  });
+})();
+
 (function(){
   var btn=document.querySelector('.menu'),nav=document.getElementById('nav');
   btn.addEventListener('click',function(){
@@ -31,13 +71,13 @@
   els.forEach(function(el){io.observe(el)});
 })();
 
-// Enquiry form: fires a standard Pixel "Lead" event, then opens WhatsApp with the answers pre-filled.
+// Enquiry form: fires a Lead event (Pixel + CAPI), then opens WhatsApp with the answers pre-filled.
 // No personal details are sent to the Pixel or stored by this site.
 (function(){
   var form=document.getElementById('enquiry');
   if(!form)return;
   var NUMBER='923072061061';
-  function track(name,params){try{if(window.fbq)fbq('track',name,params||{});}catch(e){}}
+  function track(name,params){if(window.metaTrack)window.metaTrack(name,params);}
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var f=form.elements,bad=false;
@@ -60,8 +100,5 @@
     document.getElementById('f-fallback').hidden=false;
     track('Lead',{content_name:'Enquiry form'});
     setTimeout(function(){window.location.href=url;},400);
-  });
-  document.querySelectorAll('[data-track="contact"]').forEach(function(a){
-    a.addEventListener('click',function(){track('Contact');});
   });
 })();
