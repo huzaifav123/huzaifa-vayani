@@ -1,7 +1,7 @@
 // Meta tracking: browser Pixel + Conversions API (CAPI) with a shared event ID so Meta de-duplicates them.
 // Set CAPI_ENDPOINT to your deployed Worker URL (see capi-worker.js). While it is a placeholder, only the Pixel fires.
 (function(){
-  var CAPI_ENDPOINT='https://YOUR-WORKER.workers.dev/capi';
+  var CAPI_ENDPOINT='https://capi.yourname.workers.dev/capi/capi';
   function newId(){return 'e_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);}
   function cookie(n){var m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):undefined;}
   function sendCapi(name,id,params){
